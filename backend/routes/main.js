@@ -18,6 +18,7 @@ const {
   getTasks,
   getTaskById,
   getRandomTask,
+  verifyTask,
 } = require("../controllers/taskController");
 
 router.get("/health", (req, res) => {
@@ -37,6 +38,7 @@ router.route("/blogs/:id/unlock").post(protect, unlockBlog);
 router.route("/tasks/create").post(protect, company, createTask);
 router.route("/tasks").get(protect, company, getTasks);
 router.route("/tasks/random").get(protect, getRandomTask);
+router.route("/tasks/verify").post(protect, verifyTask);
 router.route("/tasks/:id").get(protect, company, getTaskById);
 
 module.exports = router;

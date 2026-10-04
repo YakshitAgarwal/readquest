@@ -9,6 +9,7 @@ const CreateTask = ({ user, setUser }) => {
     title: "",
     description: "",
     formUrl: "",
+    responseSheetId: "",
     amount: "",
   });
 
@@ -104,6 +105,23 @@ const CreateTask = ({ user, setUser }) => {
               type="url"
               placeholder="Enter the relevant link for your task"
               value={taskData.formUrl}
+              onChange={handleChange}
+              required
+              className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="responseSheetId" className="text-sm font-medium">
+              Response Sheet ID
+            </label>
+
+            <input
+              id="responseSheetId"
+              name="responseSheetId"
+              type="text"
+              placeholder="Enter the relevant response sheet link for your task"
+              value={taskData.responseSheetId}
               onChange={handleChange}
               required
               className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"

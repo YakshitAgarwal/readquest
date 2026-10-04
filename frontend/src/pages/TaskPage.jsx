@@ -81,11 +81,6 @@ const TaskPage = ({ user, setUser }) => {
         </div>
 
         <div className="flex justify-start items-center text-[24px] gap-2">
-          <label>Amount Used:</label>
-          <div>${task.amountUsed}</div>
-        </div>
-
-        <div className="flex justify-start items-center text-[24px] gap-2">
           <label>Unlocks Used:</label>
           <div>{task.unlocksUsed}</div>
         </div>

@@ -28,11 +28,6 @@ const taskSchema = new mongoose.Schema(
       required: true,
     },
 
-    amountUsed: {
-      type: Number,
-      default: 0,
-    },
-
     unlocksAvailable: {
       type: Number,
       required: true,
@@ -51,6 +46,11 @@ const taskSchema = new mongoose.Schema(
     creationDate: {
       type: Date,
       default: Date.now,
+    },
+
+    responseSheetId: {
+      type: String,
+      required: true,
     },
   },
   { timestamps: true },

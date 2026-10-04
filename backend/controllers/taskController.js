@@ -1,13 +1,17 @@
+const { checkGoogleFormResponse } = require("../middlewares/response");
+const Assignment = require("../models/Assignment");
 const Task = require("../models/Task");
+const Blog = require("../models/Blog");
+const User = require("../models/User");
 const crypto = require("crypto");
 
 const UNLOCK_PRICE = 0.005;
 
 const createTask = async (req, res) => {
   try {
-    const { title, description, formUrl, amount } = req.body;
+    const { title, description, formUrl, responseSheetId, amount } = req.body;
 
-    if (!title || !description || !formUrl || !amount) {
+    if (!title || !description || !formUrl || !responseSheetId || !amount) {
       return res.status(400).json({
         message: "Please fill all the fields",
       });
@@ -28,6 +32,7 @@ const createTask = async (req, res) => {
       company: req.user._id,
       description,
       formUrl,
+      responseSheetId,
       amount: amountNumber,
       unlocksAvailable,
     });
@@ -88,6 +93,42 @@ const getTaskById = async (req, res) => {
 
 const getRandomTask = async (req, res) => {
   try {
+    const { blogId } = req.query;
+
+    if (!blogId) {
+      return res.status(400).json({
+        message: "Blog ID is required",
+      });
+    }
+
+    const blog = await Blog.findById(blogId);
+
+    if (!blog) {
+      return res.status(404).json({
+        message: "Blog not found",
+      });
+    }
+    // Check if user already has an active assignment
+    const existingAssignment = await Assignment.findOne({
+      user: req.user._id,
+      status: "assigned",
+      expiresAt: { $gt: new Date() },
+      blog: blogId,
+    });
+
+    if (existingAssignment) {
+      const task = await Task.findById(existingAssignment.task);
+
+      if (task) {
+        return res.status(200).json({
+          task,
+          assignmentId: existingAssignment._id,
+          verificationCode: existingAssignment.verificationCode,
+        });
+      }
+    }
+
+    // Find an available random task
     const tasks = await Task.aggregate([
       {
         $match: {
@@ -110,7 +151,23 @@ const getRandomTask = async (req, res) => {
       });
     }
 
-    return res.status(200).json(tasks[0]);
+    // Generate unique verification code
+    const verificationCode =
+      "RQ-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+
+    // Create assignment
+    const assignment = await Assignment.create({
+      user: req.user._id,
+      task: tasks[0]._id,
+      verificationCode,
+      blog: blogId,
+    });
+
+    return res.status(200).json({
+      task: tasks[0],
+      assignmentId: assignment._id,
+      verificationCode,
+    });
   } catch (error) {
     console.error("GET RANDOM TASK ERROR:", error);
 
@@ -120,4 +177,97 @@ const getRandomTask = async (req, res) => {
   }
 };
 
-module.exports = { createTask, getTasks, getTaskById, getRandomTask };
+const verifyTask = async (req, res) => {
+  try {
+    const { assignmentId } = req.body;
+
+    if (!assignmentId) {
+      return res.status(400).json({
+        message: "Assignment ID is required",
+      });
+    }
+
+    const assignment = await Assignment.findOne({
+      _id: assignmentId,
+      user: req.user._id,
+    }).populate("task");
+
+    if (!assignment) {
+      return res.status(404).json({
+        message: "Assignment not found",
+      });
+    }
+
+    if (assignment.status === "completed") {
+      return res.status(400).json({
+        message: "Task already completed",
+      });
+    }
+
+    if (assignment.status === "expired") {
+      return res.status(400).json({
+        message: "Task assignment has expired",
+      });
+    }
+
+    if (assignment.expiresAt < new Date()) {
+      assignment.status = "expired";
+      await assignment.save();
+
+      return res.status(400).json({
+        message: "Task assignment has expired",
+      });
+    }
+
+    const completed = await checkGoogleFormResponse(
+      assignment.task,
+      assignment.verificationCode,
+    );
+
+    if (!completed) {
+      return res.status(400).json({
+        message: "Task has not been completed yet",
+      });
+    }
+
+    assignment.status = "completed";
+    assignment.completedAt = new Date();
+
+    await assignment.save();
+
+    await Task.findByIdAndUpdate(assignment.task._id, {
+      $inc: {
+        unlocksUsed: 1,
+      },
+    });
+
+    const user = await User.findById(req.user._id);
+
+    const alreadyUnlocked = user.unlockedBlogs.some(
+      (blogId) => blogId.toString() === assignment.blog.toString(),
+    );
+
+    if (!alreadyUnlocked) {
+      user.unlockedBlogs.push(assignment.blog);
+      await user.save();
+    }
+
+    return res.status(200).json({
+      message: "Assignment is valid",
+    });
+  } catch (error) {
+    console.error("VERIFY TASK ERROR:", error);
+
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+module.exports = {
+  createTask,
+  getTasks,
+  getTaskById,
+  getRandomTask,
+  verifyTask,
+};

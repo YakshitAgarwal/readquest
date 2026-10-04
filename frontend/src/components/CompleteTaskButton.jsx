@@ -2,9 +2,11 @@ import { useState } from "react";
 import axios from "axios";
 import TaskModal from "./TaskModal";
 
-const CompleteTaskButton = () => {
+const CompleteTaskButton = ({ blogId }) => {
   const [showModal, setShowModal] = useState(false);
   const [task, setTask] = useState(null);
+  const [assignmentId, setAssignmentId] = useState(null);
+  const [verificationCode, setVerificationCode] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const handleCompleteTask = async () => {
@@ -13,13 +15,15 @@ const CompleteTaskButton = () => {
 
       const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
-      const { data } = await axios.get("/api/tasks/random", {
+      const { data } = await axios.get(`/api/tasks/random?blogId=${blogId}`, {
         headers: {
           Authorization: `Bearer ${userInfo.token}`,
         },
       });
 
-      setTask(data);
+      setTask(data.task);
+      setAssignmentId(data.assignmentId);
+      setVerificationCode(data.verificationCode);
       setShowModal(true);
     } catch (error) {
       console.log(error.response?.data);
@@ -40,7 +44,13 @@ const CompleteTaskButton = () => {
       </button>
 
       {showModal && (
-        <TaskModal task={task} onClose={() => setShowModal(false)} />
+        <TaskModal
+          task={task}
+          assignmentId={assignmentId}
+          verificationCode={verificationCode}
+          onClose={() => setShowModal(false)}
+          blogId={blogId}
+        />
       )}
     </>
   );
