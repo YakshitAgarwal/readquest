@@ -41,9 +41,9 @@ const CreateTaskButton = ({ loading, onPaymentSuccess }) => {
       type="button"
       disabled={loading}
       onClick={handlePayment}
-      className="rounded-xl bg-black py-3 text-white cursor-pointer hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-70"
+      className="btn self-start"
     >
-      {loading ? "Creating..." : "Create Task"}
+      {loading ? "Creating…" : "Create Task"}
     </button>
   );
 };

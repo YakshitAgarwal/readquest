@@ -1,10 +1,24 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { X } from "lucide-react";
 import AuthModal from "./AuthModal";
+import Modal from "./Modal";
 import PayModal from "./PayModal";
 
-const Blog = ({ blog, user, unlockedBlogs, setUnlockedBlogs, setUser }) => {
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+const Blog = ({
+  blog,
+  user,
+  unlockedBlogs,
+  setUnlockedBlogs,
+  setUser,
+  lead = false,
+}) => {
   const [showLogin, setShowLogin] = useState(false);
   const [showPayModal, setShowPayModal] = useState(false);
 
@@ -14,107 +28,97 @@ const Blog = ({ blog, user, unlockedBlogs, setUnlockedBlogs, setUser }) => {
 
   const canAccess = user?.isAdmin || isUnlocked;
 
-  const blogContent = (
-    <>
-      <div className="flex flex-col gap-4">
-        <h1 className="text-[44px] leading-[1] font-semibold">{blog.title}</h1>
-        <p className="text-gray-600 text-[18px]">
-          {blog.excerpt}
-          {blog.hasMore && "..."}
-        </p>
-      </div>
-      <div className="flex justify-between items-center">
-        <p className="text-[18px] text-gray-500">
-          {new Date(blog.publishDate).toLocaleDateString()}
-        </p>
-        {user?.isAdmin ? (
-          <span className="text-green-600">Admin Access</span>
-        ) : !user ? (
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              setShowLogin(true);
-            }}
-            className="bg-blue-500 text-white py-2 px-4 cursor-pointer rounded-xl"
-          >
-            Login to unlock
-          </button>
-        ) : isUnlocked ? (
-          <span className="text-green-600 font-medium">Unlocked</span>
-        ) : (
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              setShowPayModal(true);
-            }}
-            className="bg-blue-500 py-2 px-4 rounded-xl text-white cursor-pointer"
-          >
-            Unlock
-          </button>
-        )}
-      </div>
-    </>
+  const action = canAccess ? (
+    <Link
+      to={`/blogs/${blog._id}`}
+      className="font-sans text-[16px] font-semibold text-pine underline decoration-brass decoration-2 underline-offset-[6px]"
+    >
+      Read article
+    </Link>
+  ) : (
+    <button
+      type="button"
+      onClick={() => (user ? setShowPayModal(true) : setShowLogin(true))}
+      className={`stub ${lead ? "stub-lg" : ""}`}
+      aria-label={
+        user
+          ? `Unlock ${blog.title} for $0.005`
+          : `Log in to unlock ${blog.title}`
+      }
+    >
+      <span className="stub-price">$0.005</span>
+      <span className="stub-note">{user ? "Unlock" : "Log in to unlock"}</span>
+    </button>
+  );
+
+  const byline = (
+    <p className="font-sans text-[14px] text-muted">
+      By {blog.author}
+      <span className="ml-4">{formatDate(blog.publishDate)}</span>
+    </p>
+  );
+
+  const excerpt = (
+    <p
+      className={`${canAccess ? "" : "fade-bottom"} text-muted ${
+        lead ? "max-w-[34em] text-[21px] leading-[1.55]" : "text-[18px] leading-[1.6]"
+      }`}
+    >
+      {blog.excerpt}
+      {blog.hasMore && "…"}
+    </p>
   );
 
   return (
     <>
-      {canAccess ? (
-        <Link
-          to={`/blogs/${blog._id}`}
-          className="flex flex-col justify-between gap-16 rounded-2xl border border-gray-200 bg-white p-6 hover:shadow-md"
-        >
-          {blogContent}
-        </Link>
+      {lead ? (
+        <article className="flex flex-col gap-7">
+          <h2 className="text-[clamp(40px,5.4vw,66px)] font-normal leading-[1.04] tracking-[-0.025em]">
+            {canAccess ? (
+              <Link to={`/blogs/${blog._id}`}>{blog.title}</Link>
+            ) : (
+              blog.title
+            )}
+          </h2>
+          {excerpt}
+          {byline}
+          <div className="mt-1">{action}</div>
+        </article>
       ) : (
-        <div className="flex flex-col justify-between gap-16 rounded-2xl border border-gray-200 bg-white p-6 opacity-90">
-          {blogContent}
-        </div>
-      )}
-      {showLogin && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50">
-          <div className="relative w-[400px] rounded-2xl bg-white p-6">
-            <button
-              onClick={() => setShowLogin(false)}
-              className="absolute right-4 top-4"
-            >
-              <X
-                size={28}
-                className="rounded-full border border-[#4b4b4b] p-1 cursor-pointer"
-              />
-            </button>
-            <AuthModal
-              closeModal={() => setShowLogin(false)}
-              setUser={setUser}
-            />
+        <article className="grid grid-cols-1 items-center gap-x-10 gap-y-5 py-8 sm:grid-cols-[1fr_auto]">
+          <div className="flex max-w-[640px] flex-col gap-3">
+            <h3 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em]">
+              {canAccess ? (
+                <Link to={`/blogs/${blog._id}`} className="hover:underline">
+                  {blog.title}
+                </Link>
+              ) : (
+                blog.title
+              )}
+            </h3>
+            {excerpt}
+            {byline}
           </div>
-        </div>
+          <div className="sm:justify-self-end">{action}</div>
+        </article>
+      )}
+
+      {showLogin && (
+        <Modal label="Log in or sign up" onClose={() => setShowLogin(false)}>
+          <AuthModal closeModal={() => setShowLogin(false)} setUser={setUser} />
+        </Modal>
       )}
       {showPayModal && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50">
-          <div className="relative w-[400px] rounded-2xl bg-white p-6">
-            <button
-              onClick={() => setShowPayModal(false)}
-              className="absolute right-4 top-4"
-            >
-              <X
-                size={28}
-                className="rounded-full border border-[#4b4b4b] p-1 cursor-pointer"
-              />
-            </button>
-            <PayModal
-              blogId={blog._id}
-              user={user}
-              onClose={() => setShowPayModal(false)}
-              onUnlock={() => {
-                setUnlockedBlogs((previousUnlockedBlogs) => [
-                  ...previousUnlockedBlogs,
-                  blog._id,
-                ]);
-                setShowPayModal(false);
-              }}
-            />
-          </div>
-        </div>
+        <Modal label="Unlock this article" onClose={() => setShowPayModal(false)}>
+          <PayModal
+            blogId={blog._id}
+            user={user}
+            onUnlock={() => {
+              setUnlockedBlogs((previous) => [...previous, blog._id]);
+              setShowPayModal(false);
+            }}
+          />
+        </Modal>
       )}
     </>
   );

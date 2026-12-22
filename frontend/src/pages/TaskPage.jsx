@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import Navbar from "../components/Navbar";
+import Shell from "../components/Shell";
 import { useState, useEffect } from "react";
 import axios from "axios";
 
@@ -35,57 +35,57 @@ const TaskPage = ({ user, setUser }) => {
     getTaskById();
   }, [id]);
 
+  const rows = task && [
+    ["Status", task.isActive ? "Active" : "Completed"],
+    ["Description", task.description],
+    ["Budget", `$${task.amount}`],
+    ["Unlocks available", task.unlocksAvailable],
+    ["Unlocks used", task.unlocksUsed],
+  ];
+
+  let content;
+
   if (loading) {
-    return <p>Loading...</p>;
-  }
-
-  if (error) {
-    return <p>{error}</p>;
-  }
-
-  if (!task) {
-    return <p>Task not found</p>;
-  }
-  return (
-    <div className="flex flex-col min-h-screen bg-[#f9f9f9] p-6 px-48 mb-10">
-      <div className="flex justify-center">
-        <Navbar user={user} setUser={setUser} />
-      </div>
-      <article className="mx-auto mt-10 rounded-2xl bg-white p-8 w-full">
-        <h1 className="text-[68px] font-bold">{task.title}</h1>
-
-        <p className="mt-4 text-[28px] text-gray-500">By {user.name}</p>
-
-        <p className="text-[18px] text-gray-400">
-          {new Date(task.creationDate).toLocaleDateString()}
+    content = <p className="font-sans text-muted">Loading…</p>;
+  } else if (error) {
+    content = <p className="text-[24px]">{error}</p>;
+  } else if (!task) {
+    content = <p className="text-[24px]">We couldn't find that task.</p>;
+  } else {
+    content = (
+      <article>
+        <h1 className="text-[clamp(36px,5vw,60px)] font-normal leading-[1.05] tracking-[-0.025em]">
+          {task.title}
+        </h1>
+        <p className="mt-5 font-sans text-[15px] text-muted">
+          Created by {user.name}
+          <span className="ml-4">
+            {new Date(task.creationDate).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
         </p>
-
-        <div className="flex justify-start items-center mt-8 text-[24px] gap-2">
-          <label>Status:</label>
-          <div>{task.isActive ? "Active" : "Completed"}</div>
-        </div>
-
-        <div className="flex justify-start items-center text-[24px] gap-2">
-          <label>Description:</label>
-          <div>{task.description}</div>
-        </div>
-
-        <div className="flex justify-start items-center text-[24px] gap-2">
-          <label>Amount:</label>
-          <div>${task.amount}</div>
-        </div>
-
-        <div className="flex justify-start items-center text-[24px] gap-2">
-          <label>Unlocks Available:</label>
-          <div>{task.unlocksAvailable}</div>
-        </div>
-
-        <div className="flex justify-start items-center text-[24px] gap-2">
-          <label>Unlocks Used:</label>
-          <div>{task.unlocksUsed}</div>
-        </div>
+        <dl className="mt-10 divide-y divide-rule border-y border-rule">
+          {rows.map(([term, value]) => (
+            <div
+              key={term}
+              className="grid grid-cols-1 gap-1 py-5 sm:grid-cols-[200px_1fr] sm:gap-8"
+            >
+              <dt className="font-sans text-[15px] text-muted">{term}</dt>
+              <dd className="text-[20px] leading-[1.5]">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </article>
-    </div>
+    );
+  }
+
+  return (
+    <Shell user={user} setUser={setUser} narrow>
+      {content}
+    </Shell>
   );
 };
 

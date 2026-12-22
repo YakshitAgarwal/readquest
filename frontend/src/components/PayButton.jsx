@@ -89,11 +89,19 @@ const PayButton = ({ blogId, user, onUnlock }) => {
 
   return (
     <button
-      className="text-white bg-black px-6 py-3 rounded-2xl text-[20px] w-full cursor-pointer"
+      type="button"
       onClick={handlePayment}
+      className="flex w-full cursor-pointer items-center justify-between gap-6 rounded-lg bg-pine px-5 py-4 text-left text-on-pine hover:bg-pine-hover"
     >
-      <p>Pay</p>
-      <p>$0.005</p>
+      <span>
+        <span className="block text-[21px] font-medium leading-tight">
+          Pay with your wallet
+        </span>
+        <span className="mt-1 block font-sans text-[14px] text-on-pine/75">
+          Sign once in MetaMask. No account balance needed.
+        </span>
+      </span>
+      <span className="text-[26px] font-medium tabular-nums">$0.005</span>
     </button>
   );
 };

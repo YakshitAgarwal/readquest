@@ -49,11 +49,11 @@ const Login = ({ closeModal, setUser }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col justify-between mt-6"
+      className="mt-7 flex flex-col"
     >
       <div className="flex flex-col justify-center gap-4">
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-sm font-medium">
+          <label htmlFor="email" className="label">
             Email
           </label>
 
@@ -65,12 +65,12 @@ const Login = ({ closeModal, setUser }) => {
             value={formData.email}
             onChange={handleChange}
             required
-            className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+            className="field"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="text-sm font-medium">
+          <label htmlFor="password" className="label">
             Password
           </label>
 
@@ -82,7 +82,7 @@ const Login = ({ closeModal, setUser }) => {
             value={formData.password}
             onChange={handleChange}
             required
-            className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+            className="field"
           />
         </div>
       </div>
@@ -90,15 +90,15 @@ const Login = ({ closeModal, setUser }) => {
       <button
         type="submit"
         disabled={loading}
-        className="mt-8 flex items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-white cursor-pointer hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-70"
+        className="btn mt-8 w-full"
       >
         {loading ? (
           <>
             <LoaderCircle size={20} className="animate-spin" />
-            Logging In...
+            Logging in...
           </>
         ) : (
-          "Log In"
+          "Log in"
         )}
       </button>
     </form>

@@ -45,7 +45,7 @@ const getBlogById = async (req, res) => {
 };
 
 const getAllBlogs = async (req, res) => {
-  const blogs = await Blog.find({}).lean();
+  const blogs = await Blog.find({}).sort({ publishDate: -1 }).lean();
 
   // Never expose the full body in the public list; send a short preview only.
   const safeBlogs = blogs.map(({ body, ...rest }) => ({

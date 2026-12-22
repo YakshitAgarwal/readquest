@@ -37,10 +37,17 @@ const CompleteTaskButton = ({ blogId }) => {
       <button
         onClick={handleCompleteTask}
         disabled={loading}
-        className="w-full cursor-pointer rounded-2xl bg-black px-6 py-3 text-[20px] text-white disabled:opacity-50"
+        className="flex w-full cursor-pointer items-center justify-between gap-6 rounded-lg border border-rule-strong bg-transparent px-5 py-4 text-left hover:border-ink hover:bg-paper disabled:cursor-wait disabled:opacity-60"
       >
-        <p>{loading ? "Loading..." : "Complete"}</p>
-        {!loading && <p>a task</p>}
+        <span>
+          <span className="block text-[21px] font-medium leading-tight">
+            {loading ? "Finding a sponsor…" : "Complete a sponsor's task"}
+          </span>
+          <span className="mt-1 block font-sans text-[14px] text-muted">
+            Answer a short form. The sponsor covers the cost.
+          </span>
+        </span>
+        <span className="text-[26px] font-medium text-brass">Free</span>
       </button>
 
       {showModal && (

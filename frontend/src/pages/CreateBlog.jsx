@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Navbar from "../components/Navbar";
+import Shell from "../components/Shell";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -48,20 +48,14 @@ const CreateBlog = ({ user, setUser }) => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f9f9f9] p-6 gap-10">
-      <div className="flex justify-center">
-        <Navbar user={user} setUser={setUser} />
-      </div>
-
-      <div className="flex flex-1 items-center justify-center">
-        <form
-          onSubmit={handleSubmit}
-          className="flex w-[600px] flex-col gap-6 rounded-2xl border border-gray-300 bg-white p-8 shadow-sm"
-        >
-          <h1 className="text-3xl font-semibold text-center">Create Blog</h1>
+    <Shell user={user} setUser={setUser} narrow>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <h1 className="text-[clamp(36px,4.6vw,52px)] font-normal leading-[1.05] tracking-[-0.025em]">
+          Write a new article
+        </h1>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="title" className="text-sm font-medium">
+            <label htmlFor="title" className="label">
               Title
             </label>
 
@@ -73,12 +67,12 @@ const CreateBlog = ({ user, setUser }) => {
               value={blogData.title}
               onChange={handleChange}
               required
-              className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+              className="field"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="body" className="text-sm font-medium">
+            <label htmlFor="body" className="label">
               Body
             </label>
 
@@ -90,21 +84,19 @@ const CreateBlog = ({ user, setUser }) => {
               onChange={handleChange}
               required
               rows={10}
-              className="resize-y rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+              className="field resize-y"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            onClick={handleSubmit}
-            className="rounded-xl bg-black px-5 py-3 text-white cursor-pointer hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {loading ? "Creating..." : "Create Blog"}
-          </button>
-        </form>
-      </div>
-    </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn self-start"
+        >
+          {loading ? "Creating…" : "Create Blog"}
+        </button>
+      </form>
+    </Shell>
   );
 };
 

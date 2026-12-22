@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import Modal from "./Modal";
 
 const TaskModal = ({
   task,
@@ -41,44 +42,48 @@ const TaskModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-[500px] rounded-2xl bg-white p-8 text-center">
-        <h2 className="text-[30px] font-semibold">{task.title}</h2>
+    <Modal label="Sponsor task" onClose={onClose} width="max-w-[520px]">
+      <h2 className="pr-8 text-[30px] font-medium leading-[1.1] tracking-[-0.02em]">
+        {task.title}
+      </h2>
+      <p className="mt-3 text-[17px] leading-[1.55] text-muted">
+        {task.description}
+      </p>
 
-        <p className="mt-3 text-[18px] text-gray-600">
-          Description: {task.description}
+      <ol className="mt-7 flex list-decimal flex-col gap-2 pl-5 text-[17px] leading-[1.5]">
+        <li>Open the form and paste your code into the “ReadQuest code” field.</li>
+        <li>Submit the form.</li>
+        <li>Come back here and verify your submission.</li>
+      </ol>
+
+      <div className="mt-6 rounded-md border border-rule-strong bg-paper px-5 py-4">
+        <p className="font-sans text-[13px] text-muted">Your code</p>
+        <p className="mt-1 select-all text-[28px] font-medium tracking-[0.06em] tabular-nums">
+          {verificationCode}
         </p>
-
-        <h2 className="mt-3 text-[22px]">
-          Verification code: {verificationCode}
-        </h2>
-
-        <div className="mt-6 flex items-center justify-center gap-3">
-          <button
-            onClick={onClose}
-            className="cursor-pointer rounded-xl border px-5 py-3"
-          >
-            Cancel
-          </button>
-
-          <a
-            href={task.formUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-xl bg-black px-5 py-3 text-white"
-          >
-            Complete Task
-          </a>
-
-          <button
-            onClick={handleVerify}
-            className="rounded-xl bg-gray-600 px-5 py-3 text-white cursor-pointer"
-          >
-            Verify Task
-          </button>
-        </div>
       </div>
-    </div>
+
+      <div className="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href={task.formUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn"
+        >
+          Open form
+        </a>
+        <button type="button" onClick={handleVerify} className="btn-quiet">
+          Verify submission
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto cursor-pointer font-sans text-[14px] text-muted hover:text-ink"
+        >
+          Cancel
+        </button>
+      </div>
+    </Modal>
   );
 };
 

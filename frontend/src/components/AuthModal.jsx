@@ -5,39 +5,33 @@ import Signup from "../pages/Signup";
 const AuthModal = ({ closeModal, setUser }) => {
   const [login, setLogin] = useState(true);
 
+  const tab = (active) =>
+    `pb-2 text-[26px] tracking-[-0.01em] cursor-pointer border-b-2 ${
+      active
+        ? "border-brass text-ink font-medium"
+        : "border-transparent text-muted hover:text-ink"
+    }`;
+
   return (
-    <div className="px-4 py-6">
-      <div className="flex items-center justify-center gap-8 text-[24px]">
-        <button
-          onClick={() => setLogin(true)}
-          className={`px-6 py-2 rounded-2xl ${
-            login ? "bg-black text-white" : "bg-gray-100 text-gray-500"
-          }`}
-        >
-          Login
+    <div>
+      <div className="flex items-end gap-7 pr-8">
+        <button type="button" onClick={() => setLogin(true)} className={tab(login)}>
+          Log in
         </button>
-
         <button
+          type="button"
           onClick={() => setLogin(false)}
-          className={`px-5 py-2 rounded-xl ${
-            !login ? "bg-black text-white" : "bg-gray-100 text-gray-500"
-          }`}
+          className={tab(!login)}
         >
-          Signup
+          Sign up
         </button>
       </div>
 
-      <div>
-        {login ? (
-          <div>
-            <Login closeModal={closeModal} setUser={setUser} />
-          </div>
-        ) : (
-          <div>
-            <Signup closeModal={closeModal} setUser={setUser} />
-          </div>
-        )}
-      </div>
+      {login ? (
+        <Login closeModal={closeModal} setUser={setUser} />
+      ) : (
+        <Signup closeModal={closeModal} setUser={setUser} />
+      )}
     </div>
   );
 };

@@ -56,10 +56,10 @@ const Signup = ({ closeModal, setUser }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 mt-6">
+    <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-5">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <label htmlFor="name" className="text-sm font-medium">
+          <label htmlFor="name" className="label">
             Name
           </label>
 
@@ -71,12 +71,12 @@ const Signup = ({ closeModal, setUser }) => {
             value={formData.name}
             onChange={handleChange}
             required
-            className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+            className="field"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-sm font-medium">
+          <label htmlFor="email" className="label">
             Email
           </label>
 
@@ -88,12 +88,12 @@ const Signup = ({ closeModal, setUser }) => {
             value={formData.email}
             onChange={handleChange}
             required
-            className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+            className="field"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="text-sm font-medium">
+          <label htmlFor="password" className="label">
             Password
           </label>
 
@@ -105,12 +105,12 @@ const Signup = ({ closeModal, setUser }) => {
             value={formData.password}
             onChange={handleChange}
             required
-            className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+            className="field"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium">Account type</label>
+          <span className="label">Account type</span>
 
           <div className="flex gap-6">
             <label className="flex items-center gap-2 cursor-pointer">
@@ -118,10 +118,10 @@ const Signup = ({ closeModal, setUser }) => {
                 type="checkbox"
                 checked={!formData.isCompany}
                 onChange={() => handleIdentityChange(false)}
-                className="h-5 w-5 cursor-pointer accent-black"
+                className="h-5 w-5 cursor-pointer accent-pine"
               />
 
-              <span className="text-sm">User</span>
+              <span className="font-sans text-[15px]">Reader</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -129,10 +129,10 @@ const Signup = ({ closeModal, setUser }) => {
                 type="checkbox"
                 checked={formData.isCompany}
                 onChange={() => handleIdentityChange(true)}
-                className="h-5 w-5 cursor-pointer accent-black"
+                className="h-5 w-5 cursor-pointer accent-pine"
               />
 
-              <span className="text-sm">Company</span>
+              <span className="font-sans text-[15px]">Company</span>
             </label>
           </div>
         </div>
@@ -141,15 +141,15 @@ const Signup = ({ closeModal, setUser }) => {
       <button
         type="submit"
         disabled={loading}
-        className="flex items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-white cursor-pointer hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-70"
+        className="btn w-full"
       >
         {loading ? (
           <>
             <LoaderCircle size={20} className="animate-spin" />
-            Signing Up...
+            Signing up...
           </>
         ) : (
-          "Sign Up"
+          "Sign up"
         )}
       </button>
     </form>

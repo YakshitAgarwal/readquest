@@ -1,5 +1,5 @@
 import axios from "axios";
-import Navbar from "../components/Navbar";
+import Shell from "../components/Shell";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CreateTaskButton from "../components/CreateTaskButton";
@@ -52,16 +52,14 @@ const CreateTask = ({ user, setUser }) => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f9f9f9] p-6">
-      <div className="flex justify-center">
-        <Navbar user={user} setUser={setUser} />
-      </div>
-      <div className="flex flex-1 items-center justify-center">
-        <form className="flex w-[600px] flex-col gap-6 rounded-2xl border border-gray-300 bg-white p-8 shadow-sm">
-          <h1 className="text-3xl font-semibold text-center">Create Task</h1>
+    <Shell user={user} setUser={setUser} narrow>
+      <form className="flex flex-col gap-6">
+        <h1 className="text-[clamp(36px,4.6vw,52px)] font-normal leading-[1.05] tracking-[-0.025em]">
+          Sponsor a task
+        </h1>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="title" className="text-sm font-medium">
+            <label htmlFor="title" className="label">
               Title
             </label>
 
@@ -73,12 +71,12 @@ const CreateTask = ({ user, setUser }) => {
               value={taskData.title}
               onChange={handleChange}
               required
-              className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+              className="field"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="Description" className="text-sm font-medium">
+            <label htmlFor="description" className="label">
               Description
             </label>
 
@@ -90,12 +88,12 @@ const CreateTask = ({ user, setUser }) => {
               onChange={handleChange}
               required
               rows={4}
-              className="resize-y rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+              className="field resize-y"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="formUrl" className="text-sm font-medium">
+            <label htmlFor="formUrl" className="label">
               Form URL
             </label>
 
@@ -107,12 +105,12 @@ const CreateTask = ({ user, setUser }) => {
               value={taskData.formUrl}
               onChange={handleChange}
               required
-              className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+              className="field"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="responseSheetId" className="text-sm font-medium">
+            <label htmlFor="responseSheetId" className="label">
               Response Sheet ID
             </label>
 
@@ -124,12 +122,12 @@ const CreateTask = ({ user, setUser }) => {
               value={taskData.responseSheetId}
               onChange={handleChange}
               required
-              className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+              className="field"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="amount" className="text-sm font-medium">
+            <label htmlFor="amount" className="label">
               Amount
             </label>
 
@@ -141,14 +139,13 @@ const CreateTask = ({ user, setUser }) => {
               value={taskData.amount}
               onChange={handleChange}
               required
-              className="rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+              className="field"
             />
           </div>
 
-          <CreateTaskButton loading={loading} onPaymentSuccess={handleSubmit} />
-        </form>
-      </div>
-    </div>
+        <CreateTaskButton loading={loading} onPaymentSuccess={handleSubmit} />
+      </form>
+    </Shell>
   );
 };
 

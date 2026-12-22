@@ -1,1 +1,210 @@
 @import "tailwindcss";
+
+@theme {
+  --color-paper: #f5f4ef;
+  --color-sheet: #fbfaf7;
+  --color-ink: #17201c;
+  --color-pine: #17392f;
+  --color-brass: #8c6119;
+  --color-rule: #dad7cc;
+  --color-rule-strong: #bdb9ab;
+  --color-muted: #5b645d;
+  --color-ticket: #eadfc6;
+  --color-ticket-hover: #e0d1aa;
+  --color-pine-hover: #0f2a22;
+  --color-on-pine: #f5f4ef;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Dark theme: same token names, different values. Utilities such as
+   bg-paper and text-ink read these variables, so nothing else changes. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #101613;
+  --color-sheet: #18201c;
+  --color-ink: #e9e8e1;
+  --color-pine: #22594a;
+  --color-pine-hover: #2b6b58;
+  --color-brass: #d1a24f;
+  --color-rule: #2a332e;
+  --color-rule-strong: #44504a;
+  --color-muted: #a3aba4;
+  --color-ticket: #3b3222;
+  --color-ticket-hover: #4a3f2a;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-serif);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .btn,
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  .btn {
+    background: var(--color-pine);
+    color: var(--color-on-pine);
+    border: 1px solid var(--color-pine);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--color-pine-hover);
+  }
+
+  .btn-quiet {
+    background: transparent;
+    color: var(--color-ink);
+    border: 1px solid var(--color-rule-strong);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-sheet);
+    border-color: var(--color-ink);
+  }
+
+  .btn:disabled,
+  .btn-quiet:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .field {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 6px;
+    background: var(--color-sheet);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    color: var(--color-ink);
+  }
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+  .field:focus {
+    border-color: var(--color-pine);
+  }
+
+  .label {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  /* The cover-price stub: a ticket whose notches mark it as the thing you
+     hold to get in. It is also the unlock button. */
+  .stub {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 112px;
+    padding: 10px 26px;
+    border: 0;
+    background: var(--color-ticket);
+    color: var(--color-ink);
+    cursor: pointer;
+    border-radius: 4px;
+    -webkit-mask:
+      radial-gradient(circle 7px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 7px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle 7px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 7px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+    transition: background-color 0.15s;
+  }
+  .stub:hover {
+    background: var(--color-ticket-hover);
+  }
+  .stub-price {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .stub-note {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--color-brass);
+    font-weight: 500;
+  }
+  .stub-lg {
+    min-width: 168px;
+    padding: 16px 38px;
+  }
+  .stub-lg .stub-price {
+    font-size: 38px;
+  }
+
+  .fade-bottom {
+    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+    mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  }
+
+  .modal-in {
+    animation: modal-in 0.18s ease-out;
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  details > summary {
+    list-style: none;
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-mark {
+    transition: transform 0.2s;
+  }
+  details[open] .faq-mark {
+    transform: rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-in,
+  .faq-mark,
+  .stub,
+  .btn,
+  .btn-quiet {
+    animation: none;
+    transition: none;
+  }
+}
