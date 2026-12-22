@@ -10,6 +10,9 @@ const { ExactEvmScheme } = require("@x402/evm/exact/server");
 
 const { HTTPFacilitatorClient } = require("@x402/core/server");
 
+const { protect } = require("./middlewares/authorization");
+const { validateUnlock } = require("./controllers/blogController");
+
 const app = express();
 const PORT = process.env.PORT || 8000;
 
@@ -25,7 +28,7 @@ connectDB();
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
 
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 
@@ -41,6 +44,10 @@ app.use(
 );
 
 app.use(express.json());
+
+// Validate auth + blog state BEFORE the x402 payment middleware so users are
+// never charged for a missing or already-unlocked blog.
+app.post("/api/blogs/:id/unlock", protect, validateUnlock);
 
 app.use(
   paymentMiddleware(
@@ -67,6 +74,13 @@ app.use(
 );
 
 app.use("/api", require("./routes/main"));
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = res.statusCode >= 400 ? res.statusCode : 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ message: err.message || "Server error" });
+});
 
 app.listen(PORT, () => {
   console.log(`Server started on PORT: ${PORT}`);

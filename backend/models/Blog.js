@@ -13,7 +13,6 @@ const blogSchema = new mongoose.Schema({
   body: {
     type: String,
     required: true,
-    unique: true,
   },
   publishDate: {
     type: Date,

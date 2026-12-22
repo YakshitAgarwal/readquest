@@ -19,8 +19,8 @@ const Blog = ({ blog, user, unlockedBlogs, setUnlockedBlogs, setUser }) => {
       <div className="flex flex-col gap-4">
         <h1 className="text-[44px] leading-[1] font-semibold">{blog.title}</h1>
         <p className="text-gray-600 text-[18px]">
-          {blog.body.slice(0, 95)}
-          {blog.body.length > 95 && "..."}
+          {blog.excerpt}
+          {blog.hasMore && "..."}
         </p>
       </div>
       <div className="flex justify-between items-center">

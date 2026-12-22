@@ -129,9 +129,15 @@ const getRandomTask = async (req, res) => {
     }
 
     // Find an available random task
+    // Never hand a user a task they've already been assigned/completed
+    const usedTaskIds = await Assignment.distinct("task", {
+      user: req.user._id,
+    });
+
     const tasks = await Task.aggregate([
       {
         $match: {
+          _id: { $nin: usedTaskIds },
           isActive: true,
           $expr: {
             $lt: ["$unlocksUsed", "$unlocksAvailable"],
@@ -230,27 +236,53 @@ const verifyTask = async (req, res) => {
       });
     }
 
-    assignment.status = "completed";
-    assignment.completedAt = new Date();
-
-    await assignment.save();
-
-    await Task.findByIdAndUpdate(assignment.task._id, {
-      $inc: {
-        unlocksUsed: 1,
+    // Atomically claim the assignment so concurrent verify calls can't both pass
+    const claimed = await Assignment.findOneAndUpdate(
+      {
+        _id: assignment._id,
+        status: "assigned",
+        expiresAt: { $gt: new Date() },
       },
-    });
-
-    const user = await User.findById(req.user._id);
-
-    const alreadyUnlocked = user.unlockedBlogs.some(
-      (blogId) => blogId.toString() === assignment.blog.toString(),
+      { status: "completed", completedAt: new Date() },
     );
 
-    if (!alreadyUnlocked) {
-      user.unlockedBlogs.push(assignment.blog);
-      await user.save();
+    if (!claimed) {
+      return res.status(400).json({
+        message: "Task already completed or expired",
+      });
     }
+
+    // Atomically consume one sponsored unlock, only if any remain
+    const task = await Task.findOneAndUpdate(
+      {
+        _id: assignment.task._id,
+        isActive: true,
+        $expr: { $lt: ["$unlocksUsed", "$unlocksAvailable"] },
+      },
+      { $inc: { unlocksUsed: 1 } },
+      { new: true },
+    );
+
+    if (!task) {
+      // Roll back the claim so the user can be given another task
+      await Assignment.updateOne(
+        { _id: assignment._id },
+        { status: "assigned", $unset: { completedAt: "" } },
+      );
+
+      return res.status(409).json({
+        message: "Task has no unlocks left",
+      });
+    }
+
+    if (task.unlocksUsed >= task.unlocksAvailable) {
+      await Task.updateOne({ _id: task._id }, { isActive: false });
+    }
+
+    await User.updateOne(
+      { _id: req.user._id },
+      { $addToSet: { unlockedBlogs: assignment.blog } },
+    );
 
     return res.status(200).json({
       message: "Assignment is valid",
@@ -258,7 +290,7 @@ const verifyTask = async (req, res) => {
   } catch (error) {
     console.error("VERIFY TASK ERROR:", error);
 
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       message: error.message,
     });
   }

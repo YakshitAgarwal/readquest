@@ -55,7 +55,7 @@ const PayButton = ({ blogId, user, onUnlock }) => {
       // Create axios client with payment support
       const api = wrapAxiosWithPayment(
         axios.create({
-          baseURL: "http://localhost:8000",
+          baseURL: "/",
 
           headers: {
             Authorization: `Bearer ${user.token}`,

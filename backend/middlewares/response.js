@@ -1,18 +1,31 @@
+const fs = require("fs");
 const path = require("path");
 const { google } = require("googleapis");
 
-const auth = new google.auth.GoogleAuth({
-  keyFile: path.join(__dirname, "../credentials.json"),
-  scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
-});
+let sheets = null;
 
-const sheets = google.sheets({
-  version: "v4",
-  auth,
-});
+const getSheets = () => {
+  if (sheets) return sheets;
+
+  const keyFile = path.join(__dirname, "../credentials.json");
+
+  if (!fs.existsSync(keyFile)) {
+    const err = new Error("Task verification is not configured");
+    err.status = 503;
+    throw err;
+  }
+
+  const auth = new google.auth.GoogleAuth({
+    keyFile,
+    scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+  });
+
+  sheets = google.sheets({ version: "v4", auth });
+  return sheets;
+};
 
 const checkGoogleFormResponse = async (task, verificationCode) => {
-  const response = await sheets.spreadsheets.values.get({
+  const response = await getSheets().spreadsheets.values.get({
     spreadsheetId: task.responseSheetId,
     range: "Form Responses 1!A:Z",
   });
