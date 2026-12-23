@@ -12,6 +12,7 @@ import CreateTask from "./pages/CreateTask";
 import CompanyRoute from "./components/CompanyRoute";
 import TaskPage from "./pages/TaskPage";
 import FAQ from "./pages/FAQ";
+import Profile from "./pages/Profile";
 
 function App() {
   const [user, setUser] = useState(() => {
@@ -70,6 +71,11 @@ function App() {
               <TaskPage user={user} setUser={setUser} />
             </CompanyRoute>
           }
+        />
+
+        <Route
+          path="/profile"
+          element={<Profile user={user} setUser={setUser} />}
         />
 
         <Route path="/faq" element={<FAQ user={user} setUser={setUser} />} />

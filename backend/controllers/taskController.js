@@ -5,7 +5,7 @@ const Blog = require("../models/Blog");
 const User = require("../models/User");
 const crypto = require("crypto");
 
-const UNLOCK_PRICE = 0.005;
+const { UNLOCK_PRICE } = require("../config/pricing");
 
 const createTask = async (req, res) => {
   try {
@@ -108,6 +108,18 @@ const getRandomTask = async (req, res) => {
         message: "Blog not found",
       });
     }
+    // A task only makes sense for an article the user still has to unlock;
+    // this also keeps "paid" and "task" unlocks disjoint for profile stats.
+    const alreadyUnlocked = req.user.unlockedBlogs.some(
+      (id) => id.toString() === blogId.toString(),
+    );
+
+    if (alreadyUnlocked) {
+      return res.status(400).json({
+        message: "You have already unlocked this article",
+      });
+    }
+
     // Check if user already has an active assignment
     const existingAssignment = await Assignment.findOne({
       user: req.user._id,

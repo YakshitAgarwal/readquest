@@ -4,6 +4,8 @@ const {
   registerUser,
   authUser,
   getCompanyNames,
+  getProfile,
+  updateProfile,
 } = require("../controllers/userController");
 const {
   createBlog,
@@ -27,6 +29,10 @@ router.get("/health", (req, res) => {
 
 router.route("/users/signup").post(registerUser);
 router.route("/users/login").post(authUser);
+router
+  .route("/users/profile")
+  .get(protect, getProfile)
+  .put(protect, updateProfile);
 router.route("/companies/names").get(getCompanyNames);
 
 router.route("/blogs").get(getAllBlogs);

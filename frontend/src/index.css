@@ -13,6 +13,7 @@
   --color-ticket-hover: #e0d1aa;
   --color-pine-hover: #0f2a22;
   --color-on-pine: #f5f4ef;
+  --color-danger: #a32b20;
 
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -33,6 +34,7 @@
   --color-muted: #a3aba4;
   --color-ticket: #3b3222;
   --color-ticket-hover: #4a3f2a;
+  --color-danger: #f0897d;
 }
 
 @layer base {

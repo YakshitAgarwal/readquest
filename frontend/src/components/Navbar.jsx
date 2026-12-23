@@ -132,9 +132,18 @@ const Navbar = ({ user, setUser }) => {
             {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
           </button>
           {user && (
-            <span className="mr-2 font-sans text-[14px] text-muted">
+            <Link
+              to="/profile"
+              aria-label="Your profile"
+              aria-current={pathname === "/profile" ? "page" : undefined}
+              className={`mr-2 font-sans text-[14px] underline-offset-[6px] hover:text-ink hover:underline ${
+                pathname === "/profile"
+                  ? "font-semibold text-ink underline decoration-brass decoration-2"
+                  : "text-muted"
+              }`}
+            >
               {user.name}
-            </span>
+            </Link>
           )}
           {user?.isAdmin && (
             <Link to="/create-blog" className="btn-quiet">

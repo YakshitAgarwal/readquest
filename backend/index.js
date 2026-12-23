@@ -13,6 +13,8 @@ const { HTTPFacilitatorClient } = require("@x402/core/server");
 const { protect } = require("./middlewares/authorization");
 const { validateUnlock } = require("./controllers/blogController");
 
+const { UNLOCK_PRICE } = require("./config/pricing");
+
 const app = express();
 const PORT = process.env.PORT || 8000;
 
@@ -56,7 +58,7 @@ app.use(
         accepts: [
           {
             scheme: "exact",
-            price: "$0.005",
+            price: `$${UNLOCK_PRICE}`,
             network: "eip155:84532",
             payTo: process.env.WALLET_ADDRESS,
           },
